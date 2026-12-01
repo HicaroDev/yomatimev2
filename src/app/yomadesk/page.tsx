@@ -1,11 +1,13 @@
 import Link from "next/link";
 import MaterialIcon from "@/components/MaterialIcon";
 import { bancoConfigurado, tabelaNaoExiste } from "@/lib/yomadesk/db";
-import { visaoGeral } from "@/lib/yomadesk/queries";
+import { faturasPorMes, listarFaturas, visaoGeral } from "@/lib/yomadesk/queries";
 import { obterDicionarioPainel } from "@/lib/sistema-locale";
 import BancoNaoConfigurado from "./BancoNaoConfigurado";
 import PageHeader from "@/components/PageHeader";
 import StatusBadge from "./StatusBadge";
+import DashboardTema from "./DashboardTema";
+import { lerTema } from "@/lib/yomadesk/tema";
 
 export const dynamic = "force-dynamic";
 
@@ -73,6 +75,67 @@ export default async function YomaDeskDashboard() {
     );
   }
   const { pacotesVencendo, pacotesEsgotando, faturasEmAberto, totalClientes } = visao;
+  const tema = await lerTema();
+  if (tema === "v1") {
+    const [evolucao, lista] = await Promise.all([faturasPorMes(), listarFaturas()]);
+    return (
+      <DashboardTema
+        tema={tema}
+        locale={locale}
+        titulo={t.yomadesk.marca}
+        subtitulo={d.subtitulo}
+        visao={visao}
+        evolucao={evolucao}
+        faturasLista={lista.map((f) => ({
+          id: f.id,
+          numero: f.numero ?? "",
+          clienteNome: f.clienteNome,
+          status: f.status,
+          emitidaEm: new Date(f.emitidaEm).toLocaleDateString(tagData),
+          total: Number(f.total ?? 0),
+        }))}
+        formatarData={formatarData}
+        rotulos={{
+          clientes: d.statClientes,
+          faturasAbertas: d.statFaturasAbertas,
+          pacotesEsgotando: d.statPacotesEsgotando,
+          faturasAbertoTitulo: d.faturasAbertoTitulo,
+          pacotesVencendoTitulo: d.pacotesVencendoTitulo,
+          pacotesEsgotandoTitulo: d.pacotesEsgotandoTitulo,
+          nenhumPacoteVencendo: d.nenhumPacoteVencendo,
+          nenhumPacoteLimite: d.nenhumPacoteLimite,
+          nenhumaFaturaAberta: d.nenhumaFaturaAberta,
+          vence: (data: string) => d.vence(data),
+          creditoRestando: (n: number) => d.creditoRestandoSimples(n),
+        }}
+      />
+    );
+  }
+  if (tema !== "v0") {
+    return (
+      <DashboardTema
+        tema={tema}
+        locale={locale}
+        titulo={t.yomadesk.marca}
+        subtitulo={d.subtitulo}
+        visao={visao}
+        formatarData={formatarData}
+        rotulos={{
+          clientes: d.statClientes,
+          faturasAbertas: d.statFaturasAbertas,
+          pacotesEsgotando: d.statPacotesEsgotando,
+          faturasAbertoTitulo: d.faturasAbertoTitulo,
+          pacotesVencendoTitulo: d.pacotesVencendoTitulo,
+          pacotesEsgotandoTitulo: d.pacotesEsgotandoTitulo,
+          nenhumPacoteVencendo: d.nenhumPacoteVencendo,
+          nenhumPacoteLimite: d.nenhumPacoteLimite,
+          nenhumaFaturaAberta: d.nenhumaFaturaAberta,
+          vence: (data: string) => d.vence(data),
+          creditoRestando: (n: number) => d.creditoRestandoSimples(n),
+        }}
+      />
+    );
+  }
 
   return (
     <>

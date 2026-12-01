@@ -47,14 +47,9 @@ export default async function YomaDeskLayout({ children }: { children: React.Rea
         rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap"
       />
-      {tema === "v3" && (
-        <>
-          <style>{`.yomadesk-v3.vidro{--color-background:transparent;--color-foreground:#ffffff;--color-muted-foreground:rgba(255,255,255,.7);--color-muted:rgba(255,255,255,.08);--color-border:rgba(255,255,255,.18);--color-carmesim:#ffffff;--color-ring:#ffffff}.yomadesk-v3 .yomadesk-bg{position:fixed;inset:0;z-index:-1;background:url(/img/studio-sala.jpg) center/cover no-repeat;filter:blur(14px) brightness(.75);transform:scale(1.08)}.yomadesk-v3 .yomadesk-panel{background:rgba(15,20,32,.42)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,.22)!important;box-shadow:0 8px 32px rgba(0,0,0,.25)}.yomadesk-v3 nav a,.yomadesk-v3 nav button{border-radius:9999px!important}.yomadesk-v3 .yomadesk-card{background:rgba(15,20,32,.42);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.2);border-radius:24px;color:#fff}`}</style>
-          <div className="yomadesk-bg" aria-hidden="true" />
-        </>
-      )}
+      {tema === "v3" && <div className="yomadesk-bg" aria-hidden="true" />}
       <AnimatedSidebarProvider
-        className={`vidro ${tema === "v3" ? "yomadesk-v3 bg-transparent" : "bg-vidro"} ${tema === "v1" ? "[--color-carmesim:#A89355] [--color-carmesim-escuro:#8A7742] [--color-ring:#A89355]" : ""}`}
+        className={`vidro ${tema === "v3" ? "yomadesk-v3 bg-transparent" : tema === "v1" ? "yomadesk-v1 bg-vidro" : "bg-vidro"} ${tema === "v1" ? "[--color-carmesim:#A89355] [--color-carmesim-escuro:#8A7742] [--color-ring:#A89355]" : ""}`}
       >
         <AnimatedSidebar
           ariaLabel={t.yomadesk.marca}

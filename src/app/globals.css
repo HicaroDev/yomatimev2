@@ -118,3 +118,133 @@
   outline: 2px solid currentColor;
   outline-offset: 3px;
 }
+
+/* ============================================================
+   YomaDesk — temas V1 (estilo VertexDRE) e V3 (glassmorphism)
+   Escopados pela classe no AnimatedSidebarProvider; o site público não usa.
+   ============================================================ */
+
+/* V1 — claro, cartões brancos com faixa navy, cabeçalho de tabela navy */
+.yomadesk-v1.vidro {
+  --color-background: #f4f6f9;
+  --color-foreground: #1e2d44;
+  --color-muted-foreground: #64748b;
+  --color-border: #e2e8f0;
+}
+.yomadesk-v1 .vidro-card {
+  background: #ffffff;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid #e2e8f0;
+  border-top: 3px solid #1e2d44;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+.yomadesk-v1 table thead,
+.yomadesk-v1 table thead th {
+  background: #1e2d44;
+  color: #ffffff;
+}
+.yomadesk-v1 h1,
+.yomadesk-v1 h2,
+.yomadesk-v1 h3 {
+  color: #1e2d44;
+}
+
+/* V3 — glassmorphism: foto desfocada ao fundo, painéis de vidro escuro */
+.yomadesk-v3.vidro {
+  --color-background: transparent;
+  --color-foreground: #ffffff;
+  --color-muted-foreground: rgba(255, 255, 255, 0.72);
+  --color-muted: rgba(255, 255, 255, 0.08);
+  --color-border: rgba(255, 255, 255, 0.18);
+  --color-carmesim: #ffffff;
+  --color-ring: #ffffff;
+}
+.yomadesk-v3 .vidro-card,
+.yomadesk-v3 .rounded-xl.border.bg-white\/75 {
+  background: rgba(15, 20, 32, 0.42);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  color: #ffffff;
+}
+.yomadesk-v3 .text-foreground,
+.yomadesk-v3 h1,
+.yomadesk-v3 h2,
+.yomadesk-v3 h3 {
+  color: #ffffff;
+}
+.yomadesk-v3 table thead,
+.yomadesk-v3 table thead th {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+}
+.yomadesk-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url(/img/studio-sala.jpg) center / cover no-repeat;
+  filter: blur(14px) brightness(0.75);
+  transform: scale(1.08);
+}
+.yomadesk-v3 .yomadesk-panel {
+  background: rgba(15, 20, 32, 0.42) !important;
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+}
+.yomadesk-v3 nav a,
+.yomadesk-v3 nav button {
+  border-radius: 9999px !important;
+}
+
+/* ---- Janelas (painéis laterais / drawers) e campos: V1 e V3 ---- */
+.yomadesk-v1 aside.fixed.inset-y-0.right-0 {
+  background: #ffffff !important;
+  border-left: 3px solid #1e2d44 !important;
+  box-shadow: -12px 0 32px -8px rgba(15, 23, 42, 0.18) !important;
+}
+.yomadesk-v1 aside.fixed.inset-y-0.right-0 h1,
+.yomadesk-v1 aside.fixed.inset-y-0.right-0 h2,
+.yomadesk-v1 aside.fixed.inset-y-0.right-0 h3 {
+  color: #1e2d44;
+}
+.yomadesk-v1 input,
+.yomadesk-v1 select,
+.yomadesk-v1 textarea {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #1e2d44;
+}
+.yomadesk-v1 input:focus,
+.yomadesk-v1 select:focus,
+.yomadesk-v1 textarea:focus {
+  border-color: #a89355;
+  box-shadow: 0 0 0 3px rgba(168, 147, 85, 0.2);
+}
+
+.yomadesk-v3 aside.fixed.inset-y-0.right-0 {
+  background: rgba(15, 20, 32, 0.62) !important;
+  backdrop-filter: blur(28px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(140%) !important;
+  border-left: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: -16px 0 40px rgba(0, 0, 0, 0.35) !important;
+  color: #ffffff;
+}
+.yomadesk-v3 aside.fixed.inset-y-0.right-0 * {
+  color: inherit;
+}
+.yomadesk-v3 input,
+.yomadesk-v3 select,
+.yomadesk-v3 textarea {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+.yomadesk-v3 input::placeholder,
+.yomadesk-v3 textarea::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}

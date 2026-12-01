@@ -285,3 +285,20 @@ export async function visaoAnalises() {
 
   return { porMes: porMes.reverse(), porCliente, porStatus };
 }
+
+/** Evolução mensal das faturas (últimos 12 meses): quantidade e valor total por mês de emissão. */
+export async function faturasPorMes() {
+  const db = banco();
+  const mes = sql<string>`to_char(${faturas.emitidaEm}, 'YYYY-MM')`;
+  const linhas = await db
+    .select({
+      mes,
+      quantidade: sql<number>`count(*)::int`,
+      total: sql<string>`coalesce(sum(${faturas.total}), 0)::text`,
+    })
+    .from(faturas)
+    .where(gte(faturas.emitidaEm, sql`now() - interval '12 months'`))
+    .groupBy(mes)
+    .orderBy(asc(mes));
+  return linhas.map((l) => ({ mes: l.mes, quantidade: l.quantidade, total: Number(l.total) }));
+}
