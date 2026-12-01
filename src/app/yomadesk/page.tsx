@@ -91,7 +91,7 @@ export default async function YomaDeskDashboard() {
           numero: f.numero ?? "",
           clienteNome: f.clienteNome,
           status: f.status,
-          emitidaEm: new Date(f.emitidaEm).toLocaleDateString(tagData),
+          emitidaEm: new Date(f.emitidaEm).toISOString().slice(0, 10),
           total: Number(f.total ?? 0),
         }))}
         formatarData={formatarData}

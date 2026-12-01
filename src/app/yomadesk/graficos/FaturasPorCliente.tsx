@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
+import { jsPDF } from "jspdf";
 
 export type FaturaLinha = {
   id: string;
@@ -13,20 +14,24 @@ export type FaturaLinha = {
 };
 
 const ROTULOS = {
-  it: { expandir: "Espandi tutto", recolher: "Comprimi tutto", exportar: "Esporta Excel", cliente: "Cliente", fattura: "Fattura", status: "Stato", totale: "Totale", fatture: "fatture" },
-  en: { expandir: "Expand all", recolher: "Collapse all", exportar: "Export Excel", cliente: "Client", fattura: "Invoice", status: "Status", totale: "Total", fatture: "invoices" },
-  pt: { expandir: "Expandir tudo", recolher: "Recolher tudo", exportar: "Exportar Excel", cliente: "Cliente", fattura: "Fatura", status: "Status", totale: "Total", fatture: "faturas" },
+  it: { mes: "Mese", todos: "Tutti i mesi", pdf: "Esporta PDF", expandir: "Espandi tutto", recolher: "Comprimi tutto", exportar: "Esporta Excel", cliente: "Cliente", fattura: "Fattura", status: "Stato", totale: "Totale", fatture: "fatture" },
+  en: { mes: "Month", todos: "All months", pdf: "Export PDF", expandir: "Expand all", recolher: "Collapse all", exportar: "Export Excel", cliente: "Client", fattura: "Invoice", status: "Status", totale: "Total", fatture: "invoices" },
+  pt: { mes: "Mês", todos: "Todos os meses", pdf: "Exportar PDF", expandir: "Expandir tudo", recolher: "Recolher tudo", exportar: "Exportar Excel", cliente: "Cliente", fattura: "Fatura", status: "Status", totale: "Total", fatture: "faturas" },
 } as const;
 
 export default function FaturasPorCliente({ faturas, locale }: { faturas: FaturaLinha[]; locale: keyof typeof ROTULOS }) {
   const r = ROTULOS[locale];
+  const meses = useMemo(() => [...new Set(faturas.map((f) => f.emitidaEm.slice(0, 7)))], [faturas]);
+  const [mesSel, setMesSel] = useState<string>("");
+  const visiveis = useMemo(() => (mesSel ? faturas.filter((f) => f.emitidaEm.slice(0, 7) === mesSel) : faturas), [faturas, mesSel]);
+
   const grupos = useMemo(() => {
     const mapa = new Map<string, FaturaLinha[]>();
-    for (const f of faturas) mapa.set(f.clienteNome, [...(mapa.get(f.clienteNome) ?? []), f]);
+    for (const f of visiveis) mapa.set(f.clienteNome, [...(mapa.get(f.clienteNome) ?? []), f]);
     return [...mapa.entries()]
       .map(([nome, itens]) => ({ nome, itens, total: itens.reduce((s, i) => s + i.total, 0) }))
       .sort((a, b) => b.total - a.total);
-  }, [faturas]);
+  }, [visiveis]);
 
   const [abertos, setAbertos] = useState<Set<string>>(new Set());
   const todosAbertos = grupos.length > 0 && abertos.size === grupos.length;
@@ -39,7 +44,7 @@ export default function FaturasPorCliente({ faturas, locale }: { faturas: Fatura
     });
 
   function exportar() {
-    const linhas = faturas.map((f) => ({
+    const linhas = visiveis.map((f) => ({
       [r.cliente]: f.clienteNome.toLocaleUpperCase("pt-BR"),
       [r.fattura]: f.numero,
       [r.status]: f.status,
@@ -52,10 +57,42 @@ export default function FaturasPorCliente({ faturas, locale }: { faturas: Fatura
     XLSX.writeFile(livro, "yomadesk-faturas.xlsx");
   }
 
+  function exportarPdf() {
+    const doc = new jsPDF({ orientation: "landscape" });
+    doc.setFontSize(14);
+    doc.text("YomaDesk", 14, 16);
+    doc.setFontSize(9);
+    let y = 26;
+    doc.text([r.cliente, r.fattura, r.status, r.totale].join("   |   "), 14, y);
+    y += 6;
+    for (const f of visiveis) {
+      doc.text([f.clienteNome.toLocaleUpperCase("pt-BR"), f.numero, f.status, f.emitidaEm, f.total.toFixed(2)].join("   |   "), 14, y);
+      y += 6;
+      if (y > 190) {
+        doc.addPage();
+        y = 16;
+      }
+    }
+    doc.save("yomadesk-faturas.pdf");
+  }
+
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={mesSel}
+            onChange={(e) => setMesSel(e.target.value)}
+            aria-label={r.mes}
+            className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-xs text-[#1e2d44]"
+          >
+            <option value="">{r.todos}</option>
+            {meses.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>
           <button
             type="button"
             onClick={() => setAbertos(todosAbertos ? new Set() : new Set(grupos.map((g) => g.nome)))}
@@ -64,6 +101,14 @@ export default function FaturasPorCliente({ faturas, locale }: { faturas: Fatura
             {todosAbertos ? `▴ ${r.recolher}` : `▾ ${r.expandir}`}
           </button>
         </div>
+        <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={exportarPdf}
+          className="rounded-md border border-[#1e2d44] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#1e2d44] hover:bg-[#1e2d44]/5"
+        >
+          {r.pdf}
+        </button>
         <button
           type="button"
           onClick={exportar}
@@ -71,6 +116,7 @@ export default function FaturasPorCliente({ faturas, locale }: { faturas: Fatura
         >
           {r.exportar}
         </button>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-lg border border-slate-200">
