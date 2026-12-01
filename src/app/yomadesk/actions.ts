@@ -419,8 +419,13 @@ export async function importarMagicHeidi(formData: FormData) {
       clientePorNome.set(chave, clienteId);
       novosClientes++;
     }
-    const jaExiste = await db.select({ id: faturas.id }).from(faturas).where(eq(faturas.numero, f.numero)).limit(1);
-    if (jaExiste.length > 0) continue;
+    // Mesmo número pode repetir em faturas diferentes (outro cliente/data): compara número + cliente + data
+    const mesmaData = dataIso(f.emitida).toISOString().slice(0, 10);
+    const candidatas = await db
+      .select({ clienteId: faturas.clienteId, emitidaEm: faturas.emitidaEm })
+      .from(faturas)
+      .where(eq(faturas.numero, f.numero));
+    if (candidatas.some((c) => c.clienteId === clienteId && c.emitidaEm.toISOString().slice(0, 10) === mesmaData)) continue;
     const [fatura] = await db
       .insert(faturas)
       .values({
