@@ -1,6 +1,6 @@
 import { bancoConfigurado } from "@/lib/yomadesk/db";
 import { obterDicionarioPainel } from "@/lib/sistema-locale";
-import { importarClientesCsv } from "../actions";
+import { importarClientesCsv, importarMagicHeidi } from "../actions";
 import BancoNaoConfigurado from "../BancoNaoConfigurado";
 import PageHeader from "@/components/PageHeader";
 
@@ -45,6 +45,17 @@ export default async function ImportarPage({ searchParams }: { searchParams: Pro
           <form action={importarClientesCsv} className="mt-3 flex flex-wrap items-center gap-3">
             <input type="file" name="arquivo" accept=".csv" required className="text-sm" />
             <button className="rounded-lg bg-carmesim px-4 py-2 text-sm text-white transition-colors hover:bg-carmesim-escuro">{i.botaoImportar}</button>
+          </form>
+        </section>
+
+        <section className="vidro-card rounded-2xl p-6 sm:p-8">
+          <h2 className="text-lg font-semibold text-grafite">Magic Heidi (faturas e despesas 2026)</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Arquivo JSON já tratado. Não duplica o que já existe: faturas pelo número e despesas pela descrição e data.
+          </p>
+          <form action={importarMagicHeidi} className="mt-3 flex flex-wrap items-center gap-3">
+            <input type="file" name="arquivo" accept=".json,application/json" required className="text-sm" />
+            <button className="rounded-lg bg-carmesim px-4 py-2 text-sm text-white transition-colors hover:bg-carmesim-escuro">Importar</button>
           </form>
         </section>
       </div>

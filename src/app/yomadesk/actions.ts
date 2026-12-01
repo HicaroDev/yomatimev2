@@ -383,3 +383,82 @@ export async function salvarConfiguracaoFatura(formData: FormData) {
   await db.update(configuracaoFatura).set(atualizacao).where(eq(configuracaoFatura.id, id));
   revalidarEmpresa();
 }
+
+/** Importa o arquivo JSON exportado do Magic Heidi (faturas e despesas). Idempotente: pula o que já existe. */
+export async function importarMagicHeidi(formData: FormData) {
+  const arquivo = formData.get("arquivo");
+  if (!(arquivo instanceof File) || arquivo.size === 0) redirect("/yomadesk/importar?erro=vazio");
+
+  let dados: {
+    faturas?: { numero: string; cliente: string; descricao: string; total: number; emitida: string; paga: string; metodo: string | null }[];
+    despesas?: { descricao: string; valor: number; data: string; metodo: string | null; categoria: string | null }[];
+  };
+  try {
+    dados = JSON.parse(await arquivo.text());
+  } catch {
+    redirect("/yomadesk/importar?erro=formato");
+  }
+
+  const db = banco();
+  const dataIso = (d: string) => {
+    const [dd, mm, yy] = d.split("/");
+    return new Date(`${yy}-${mm}-${dd}T12:00:00Z`);
+  };
+
+  // Clientes: cria só os que ainda não existem (comparação sem diferenciar maiúsculas)
+  const existentes = await db.select({ id: clientes.id, nome: clientes.nome }).from(clientes);
+  const clientePorNome = new Map(existentes.map((c) => [c.nome.trim().toLowerCase(), c.id]));
+  let novosClientes = 0;
+  let novasFaturas = 0;
+  for (const f of dados.faturas ?? []) {
+    const chave = f.cliente.trim().toLowerCase();
+    let clienteId = clientePorNome.get(chave);
+    if (!clienteId) {
+      const [criado] = await db.insert(clientes).values({ nome: f.cliente.trim() }).returning({ id: clientes.id });
+      clienteId = criado.id;
+      clientePorNome.set(chave, clienteId);
+      novosClientes++;
+    }
+    const jaExiste = await db.select({ id: faturas.id }).from(faturas).where(eq(faturas.numero, f.numero)).limit(1);
+    if (jaExiste.length > 0) continue;
+    const [fatura] = await db
+      .insert(faturas)
+      .values({
+        numero: f.numero,
+        clienteId,
+        status: "paga",
+        emitidaEm: dataIso(f.emitida),
+        vencimentoEm: dataIso(f.emitida),
+        pagaEm: dataIso(f.paga),
+        total: String(f.total),
+        origem: "legado",
+        metodoPagamento: f.metodo,
+      })
+      .returning({ id: faturas.id });
+    await db.insert(faturaItens).values({ faturaId: fatura.id, descricao: f.descricao || "Serviço", quantidade: 1, valorUnitario: String(f.total) });
+    novasFaturas++;
+  }
+
+  let novasDespesas = 0;
+  const existentesDesp = await db.select({ descricao: despesas.descricao, data: despesas.data }).from(despesas);
+  const chavesDesp = new Set(existentesDesp.map((d) => `${d.descricao}|${d.data.toISOString().slice(0, 10)}`));
+  for (const d of dados.despesas ?? []) {
+    const data = dataIso(d.data);
+    const chave = `${d.descricao}|${data.toISOString().slice(0, 10)}`;
+    if (chavesDesp.has(chave)) continue;
+    await db.insert(despesas).values({
+      descricao: d.descricao,
+      valor: String(d.valor),
+      metodoPagamento: d.metodo ?? "dinheiro",
+      data,
+      pago: true,
+      tags: d.categoria ? [d.categoria] : null,
+    });
+    chavesDesp.add(chave);
+    novasDespesas++;
+  }
+
+  revalidarGestao();
+  revalidatePath("/yomadesk/despesas");
+  redirect(`/yomadesk/importar?magic=${novasFaturas}-${novosClientes}-${novasDespesas}`);
+}
