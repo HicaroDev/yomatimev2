@@ -6,7 +6,7 @@ import PageHeader from "@/components/PageHeader";
 
 export const dynamic = "force-dynamic";
 
-export default async function ImportarPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
+export default async function ImportarPage({ searchParams }: { searchParams: Promise<{ erro?: string; magic?: string; importados?: string }> }) {
   const { locale, t } = await obterDicionarioPainel();
   const i = t.yomadesk.importar;
   const MENSAGENS_ERRO: Record<string, string> = {
@@ -25,13 +25,25 @@ export default async function ImportarPage({ searchParams }: { searchParams: Pro
     );
   }
 
-  const { erro } = await searchParams;
+  const { erro, magic, importados } = await searchParams;
+  const [magicFaturas, magicClientes, magicDespesas] = (magic ?? "").split("-").map((n) => Number(n));
 
   return (
     <>
       <PageHeader titulo={i.titulo} />
       <div className="max-w-4xl space-y-6 px-4 py-8 sm:px-8">
-        <p className="text-sm text-muted-foreground">{i.subtitulo}</p>
+        <p className="text-sm text-muted-foreground">Importe clientes por CSV ou o histórico de faturas e despesas do Magic Heidi (JSON já tratado).</p>
+
+        {magic && (
+          <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800">
+            Magic Heidi importado: {magicFaturas} faturas, {magicClientes} clientes novos e {magicDespesas} despesas. Quem já existia foi pulado.
+          </div>
+        )}
+        {importados && (
+          <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800">
+            Clientes importados: {importados}.
+          </div>
+        )}
 
         {erro && (
           <div className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">
