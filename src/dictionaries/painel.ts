@@ -6,6 +6,7 @@ import type { Locale } from "@/content/yoma";
 // por campo. Ver [[Decisões]] no cérebro: regra permanente de 3 idiomas do projeto.
 export type PainelDicionario = {
   sair: string;
+  temaVisual: string;
   sistemaEm: string;
   trocarArea: string;
   equipe: string;
@@ -328,6 +329,7 @@ export type PainelDicionario = {
 export const PAINEL_DICIONARIOS: Record<Locale, PainelDicionario> = {
   it: {
     sair: "Esci",
+    temaVisual: "Tema",
     sistemaEm: "Sistema in:",
     trocarArea: "Cambia area",
     equipe: "Team",
@@ -659,6 +661,7 @@ export const PAINEL_DICIONARIOS: Record<Locale, PainelDicionario> = {
   },
   en: {
     sair: "Log out",
+    temaVisual: "Theme",
     sistemaEm: "System in:",
     trocarArea: "Switch area",
     equipe: "Team",
@@ -990,6 +993,7 @@ export const PAINEL_DICIONARIOS: Record<Locale, PainelDicionario> = {
   },
   pt: {
     sair: "Sair",
+    temaVisual: "Tema",
     sistemaEm: "Sistema em:",
     trocarArea: "Trocar de área",
     equipe: "Equipe",
